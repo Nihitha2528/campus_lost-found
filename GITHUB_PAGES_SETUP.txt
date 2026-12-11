@@ -1,0 +1,23 @@
+CAMPUSFIND — GITHUB PAGES FRONTEND SETUP
+
+1. Keep the public folder structure exactly as it is:
+   public/index.html
+   public/css/style.css
+
+2. In GitHub Pages settings, publish from the branch/folder that contains
+   index.html and the css folder together. If you publish the repository's
+   /public folder, the stylesheet now loads with a relative path.
+
+3. GitHub Pages hosts static frontend files only. It cannot run this project's
+   Node.js/Express server or MongoDB. To use login, registration, item reports,
+   claims and live listings, deploy the existing Node.js backend separately.
+
+4. Once you have the backend URL, set this before the inline application script
+   in public/index.html:
+
+   <script>window.CAMPUSFIND_API_URL = 'https://YOUR-BACKEND-DOMAIN/api';</script>
+
+   Replace the example with your actual deployed backend URL. Also configure
+   CLIENT_ORIGIN on the backend to allow your GitHub Pages site.
+
+No backend routes, models, database code, or application logic were changed.

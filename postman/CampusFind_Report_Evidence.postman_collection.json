@@ -1,0 +1,631 @@
+{
+  "info": {
+    "name": "CampusFind - Report Evidence (screenshots)",
+    "description": "Run in order. Each request returns a successful response to screenshot for the report. Needs the server running and npm run seed done once. Request 10 and 11 show the database records through the admin API; for the actual collections open MongoDB Atlas > Browse Collections.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 User registration - successful response",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('demoEmail', 'demo_' + Date.now() + '@test.com');"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 201', function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set('ownerToken', pm.response.json().token);",
+              "pm.test('User and token returned', function () { var j = pm.response.json(); pm.expect(j.token).to.be.ok; pm.expect(j.user.role).to.eql('user'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/register",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "register"
+          ]
+        },
+        "description": "Screenshot this response for the report.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Report Demo User\",\n  \"email\": \"{{demoEmail}}\",\n  \"password\": \"Password@123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "02 User login - successful response and token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.collectionVariables.set('ownerToken', pm.response.json().token);",
+              "pm.test('JWT token returned', function () { pm.expect(pm.response.json().token.split('.').length).to.eql(3); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        },
+        "description": "The response shows the JWT token.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{demoEmail}}\",\n  \"password\": \"Password@123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "03 Create lost item - successful response",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 201', function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set('lostItemId', pm.response.json().item._id);",
+              "pm.test('Lost item saved', function () { pm.expect(pm.response.json().item.type).to.eql('lost'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{ownerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/items",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "items"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "type",
+              "value": "lost",
+              "type": "text"
+            },
+            {
+              "key": "category",
+              "value": "Bags",
+              "type": "text"
+            },
+            {
+              "key": "title",
+              "value": "Blue backpack",
+              "type": "text"
+            },
+            {
+              "key": "description",
+              "value": "Blue backpack with a white zip and a library card inside.",
+              "type": "text"
+            },
+            {
+              "key": "location",
+              "value": "Central Library",
+              "type": "text"
+            },
+            {
+              "key": "date",
+              "value": "2026-11-20",
+              "type": "text"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "04 Create found item - successful response",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 201', function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set('foundItemId', pm.response.json().item._id);",
+              "pm.test('Found item saved', function () { pm.expect(pm.response.json().item.type).to.eql('found'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{ownerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/items",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "items"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "type",
+              "value": "found",
+              "type": "text"
+            },
+            {
+              "key": "category",
+              "value": "Electronics",
+              "type": "text"
+            },
+            {
+              "key": "title",
+              "value": "Black wireless earbuds",
+              "type": "text"
+            },
+            {
+              "key": "description",
+              "value": "Black earbuds in a small charging case, found on a bench.",
+              "type": "text"
+            },
+            {
+              "key": "location",
+              "value": "Cafeteria",
+              "type": "text"
+            },
+            {
+              "key": "date",
+              "value": "2026-11-21",
+              "type": "text"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "05 View all items",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Items listed with count', function () { var j = pm.response.json(); pm.expect(j.items.length).to.be.above(1); pm.expect(j.count).to.eql(j.items.length); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/items",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "items"
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "06 Search items (keyword + type filter)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Results match the search', function () { var items = pm.response.json().items; pm.expect(items.length).to.be.above(0); items.forEach(function (i) { pm.expect(i.type).to.eql('lost'); }); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/items?q=backpack&type=lost",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "items"
+          ],
+          "query": [
+            {
+              "key": "q",
+              "value": "backpack"
+            },
+            {
+              "key": "type",
+              "value": "lost"
+            }
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "07 Submit claim request",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.sendRequest({ url: pm.collectionVariables.get('baseUrl') + '/api/auth/login', method: 'POST', header: { 'Content-Type': 'application/json' }, body: { mode: 'raw', raw: JSON.stringify({ email: pm.collectionVariables.get('studentEmail'), password: pm.collectionVariables.get('studentPassword') }) } }, function (err, res) { if (err) { console.error(err); return; } pm.collectionVariables.set('studentToken', res.json().token); });"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 201', function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set('claimId', pm.response.json().claim._id);",
+              "pm.test('Claim is pending', function () { pm.expect(pm.response.json().claim.status).to.eql('pending'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{studentToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/claims",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "claims"
+          ]
+        },
+        "description": "Submitted by the seeded demo student on the owner's found item.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"itemId\": \"{{foundItemId}}\",\n  \"message\": \"These are my earbuds. The case has a scratch on the lid.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "08 Admin approves claim",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.sendRequest({ url: pm.collectionVariables.get('baseUrl') + '/api/auth/login', method: 'POST', header: { 'Content-Type': 'application/json' }, body: { mode: 'raw', raw: JSON.stringify({ email: pm.collectionVariables.get('adminEmail'), password: pm.collectionVariables.get('adminPassword') }) } }, function (err, res) { if (err) { console.error(err); return; } pm.collectionVariables.set('adminToken', res.json().token); });"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Claim approved', function () { pm.expect(pm.response.json().claim.status).to.eql('approved'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/claims/{{claimId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "claims",
+            "{{claimId}}"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"approved\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "09 Admin rejects claim",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "var base = pm.collectionVariables.get('baseUrl');",
+              "function post(path, token, payload, cb) { pm.sendRequest({ url: base + path, method: 'POST', header: { 'Content-Type': 'application/json', 'Authorization': token ? 'Bearer ' + token : '' }, body: { mode: 'raw', raw: JSON.stringify(payload) } }, function (err, res) { if (err) { console.error(err); return; } cb(res.json()); }); }",
+              "post('/api/auth/login', null, { email: pm.collectionVariables.get('adminEmail'), password: pm.collectionVariables.get('adminPassword') }, function (a) {",
+              "  pm.collectionVariables.set('adminToken', a.token);",
+              "  post('/api/auth/login', null, { email: pm.collectionVariables.get('studentEmail'), password: pm.collectionVariables.get('studentPassword') }, function (s) {",
+              "    post('/api/claims', s.token, { itemId: pm.collectionVariables.get('lostItemId'), message: 'I recognise the backpack: it has my library card inside.' }, function (c) { if (c.claim) { pm.collectionVariables.set('claimId2', c.claim._id); } });",
+              "  });",
+              "});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Claim rejected', function () { pm.expect(pm.response.json().claim.status).to.eql('rejected'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/claims/{{claimId2}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "claims",
+            "{{claimId2}}"
+          ]
+        },
+        "description": "The pre-request script first makes the demo student claim the lost item, then this request rejects that claim.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"rejected\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "10 MongoDB records - all items (admin)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Items stored in MongoDB', function () { pm.expect(pm.response.json().items.length).to.be.above(1); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/items/admin/all",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "items",
+            "admin",
+            "all"
+          ]
+        },
+        "description": "Shows the records stored in the items collection."
+      }
+    },
+    {
+      "name": "11 MongoDB records - all claims (admin)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Claims stored in MongoDB', function () { var s = pm.response.json().claims.map(function (c) { return c.status; }); pm.expect(s).to.include('approved'); pm.expect(s).to.include('rejected'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/claims/admin/all",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "claims",
+            "admin",
+            "all"
+          ]
+        },
+        "description": "Shows the records stored in the claims collection."
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@saiuniversity.edu.in"
+    },
+    {
+      "key": "adminPassword",
+      "value": "Admin@12345"
+    },
+    {
+      "key": "studentEmail",
+      "value": "student@saiuniversity.edu.in"
+    },
+    {
+      "key": "studentPassword",
+      "value": "Student@123"
+    },
+    {
+      "key": "demoEmail",
+      "value": ""
+    },
+    {
+      "key": "ownerToken",
+      "value": ""
+    },
+    {
+      "key": "studentToken",
+      "value": ""
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "lostItemId",
+      "value": ""
+    },
+    {
+      "key": "foundItemId",
+      "value": ""
+    },
+    {
+      "key": "claimId",
+      "value": ""
+    },
+    {
+      "key": "claimId2",
+      "value": ""
+    }
+  ]
+}
