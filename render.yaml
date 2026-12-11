@@ -9,10 +9,10 @@ services:
     envVars:
       - key: NODE_VERSION
         value: 18
-      - key: SUPABASE_URL
-        sync: false
-      - key: SUPABASE_SERVICE_ROLE_KEY
-        sync: false
+      - key: https://uywmsjblgqrvrjjphzul.supabase.co
+        sync: True
+      - key: sb_publishable_ePkh_yKHwgUW5I57-zW4Jg_O0iqrT4k
+        sync: True
       - key: JWT_SECRET
         generateValue: true
       - key: JWT_EXPIRES_IN
